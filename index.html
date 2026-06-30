@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ali Assistente</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#FAF7F2;--bg2:#F5F0E8;--sidebar:#FFFDF9;--card:#FFFFFF;--card2:#F0EBE1;
+  --accent:#C9A84C;--accent-light:#F0E2B4;--accent-dark:#9E7A2A;--rose:#C97B84;
+  --border:#E8DFD0;--border2:#D4C5AD;--text:#2C2318;--text2:#5C4E3A;--muted:#9A8873;
+  --danger:#C96B6B;--success:#7A9E7E;
+  --shadow:0 2px 16px rgba(100,70,30,.08);--shadow-md:0 4px 24px rgba(100,70,30,.13);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;font-size:14px}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 60% at 15% 90%,rgba(201,168,76,.18) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 50% at 85% 10%,rgba(201,123,132,.16) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%,rgba(201,168,76,.06) 0%,transparent 60%);}
+/* Canvas decorativo */
+#deco-canvas{position:fixed;inset:0;pointer-events:none;z-index:0;width:100%;height:100%;}
+#sidebar,#main{position:relative;z-index:1}
+
+/* SIDEBAR */
+#sidebar{width:272px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;box-shadow:2px 0 12px rgba(100,70,30,.05)}
+.sidebar-top{padding:16px 14px 12px;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),#E8C87A);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(201,168,76,.3)}
+.logo-text{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;color:var(--text);letter-spacing:.3px}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:.5px;margin-top:1px}
+.sidebar-tabs{display:flex;gap:4px;margin-bottom:10px}
+.stab{flex:1;padding:7px 0;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;text-align:center;transition:all .18s}
+.stab:hover{border-color:var(--accent);color:var(--text)}
+.stab.active{background:linear-gradient(135deg,rgba(201,168,76,.15),rgba(201,168,76,.08));border-color:var(--accent);color:var(--accent-dark);font-weight:600}
+.btn-new-client{width:100%;padding:9px;background:linear-gradient(135deg,var(--accent),#E8C87A);border:none;border-radius:9px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .18s;letter-spacing:.2px;box-shadow:0 2px 8px rgba(201,168,76,.25)}
+.btn-new-client:hover{box-shadow:0 4px 14px rgba(201,168,76,.4);transform:translateY(-1px)}
+#tab-clients{display:flex;flex-direction:column;flex:1;overflow:hidden}
+.clients-label{padding:10px 14px 5px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.clients-list{flex:1;overflow-y:auto;padding:0 6px 6px}
+.client-item{display:flex;align-items:center;gap:9px;padding:9px 8px;border-radius:10px;cursor:pointer;margin-bottom:3px;transition:all .15s;border:1px solid transparent}
+.client-item:hover{background:var(--bg2);border-color:var(--border)}
+.client-item.active{background:linear-gradient(135deg,rgba(201,168,76,.12),rgba(201,168,76,.06));border-color:rgba(201,168,76,.4)}
+.client-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;font-family:'Playfair Display',serif}
+.client-info{flex:1;min-width:0}
+.client-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.client-niche{font-size:11px;color:var(--muted);margin-top:1px}
+.client-actions{display:flex;gap:2px;margin-left:auto}
+.icon-btn{background:none;border:none;cursor:pointer;padding:4px;border-radius:5px;color:var(--muted);font-size:12px;transition:all .15s}
+.icon-btn:hover{background:var(--card2);color:var(--text)}
+#tab-profile{display:none;flex-direction:column;flex:1;overflow-y:auto;padding:12px}
+.pf-group{margin-bottom:10px}
+.pf-group label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.pf-group input,.pf-group textarea{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:'Inter',sans-serif;font-size:12px;outline:none;transition:border .15s}
+.pf-group input:focus,.pf-group textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,168,76,.1)}
+.pf-group textarea{resize:vertical;min-height:60px}
+.btn-save-profile{width:100%;padding:9px;background:var(--success);border:none;border-radius:8px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;margin-top:4px;transition:all .18s}
+.btn-save-profile:hover{opacity:.88}
+.sidebar-bottom{padding:10px;border-top:1px solid var(--border)}
+.api-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s}
+.api-bar:hover{border-color:var(--accent)}
+.api-bar-left{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
+.api-dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.api-dot.ok{background:var(--success)}.api-dot.err{background:var(--danger)}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#no-client{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;color:var(--muted);gap:12px;padding:30px}
+.no-client-icon{font-size:52px}
+.no-client-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:var(--text);text-align:center}
+.no-client-sub{font-size:13px;text-align:center;max-width:280px;line-height:1.7;color:var(--muted)}
+.no-client-divider{width:40px;height:1px;background:var(--accent-light)}
+#chat-area{flex:1;display:none;flex-direction:column;overflow:hidden}
+
+/* CHAT HEADER */
+.chat-header{padding:10px 16px;border-bottom:1px solid var(--border);background:var(--sidebar);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;box-shadow:0 1px 6px rgba(100,70,30,.05)}
+.chat-header-left{display:flex;align-items:center;gap:10px}
+.chat-client-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;font-family:'Playfair Display',serif}
+.chat-client-name{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--text)}
+.chat-client-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.header-right{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.net-btn{padding:4px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+.net-btn:hover{border-color:var(--accent);color:var(--text)}
+.net-btn.active{border-color:var(--accent);background:rgba(201,168,76,.12);color:var(--accent-dark);font-weight:600}
+.hdr-btn{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text2);font-size:11px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+.hdr-btn:hover{border-color:var(--accent);color:var(--accent-dark)}
+.hdr-btn-agenda{background:linear-gradient(135deg,var(--accent),#E8C87A);border-color:var(--accent);color:#fff;font-weight:600;box-shadow:0 2px 6px rgba(201,168,76,.25)}
+.hdr-btn-agenda:hover{box-shadow:0 4px 12px rgba(201,168,76,.4);transform:translateY(-1px);color:#fff}
+
+/* MESSAGES */
+.chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.msg-wrap{display:flex;flex-direction:column;gap:4px}
+.msg-wrap.user{align-items:flex-end}.msg-wrap.ai{align-items:flex-start}
+.msg-sender{font-size:10px;color:var(--muted);font-weight:600;padding:0 4px;letter-spacing:.3px;text-transform:uppercase}
+.msg{max-width:74%;padding:13px 17px;border-radius:18px;font-size:13px;line-height:1.75;word-break:break-word}
+.msg.user{background:linear-gradient(135deg,var(--accent),#E8C87A);color:#fff;border-radius:18px 18px 4px 18px;box-shadow:0 2px 10px rgba(201,168,76,.25)}
+.msg.ai{background:var(--card);border:1px solid var(--border);border-radius:18px 18px 18px 4px;color:var(--text);box-shadow:var(--shadow)}
+.thinking-dots{display:flex;gap:5px;padding:13px 17px;background:var(--card);border:1px solid var(--border);border-radius:18px 18px 18px 4px;width:fit-content;box-shadow:var(--shadow)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{opacity:.2;transform:scale(1)}40%{opacity:1;transform:scale(1.15)}}
+.agenda-suggestion{background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(201,168,76,.05));border:1px solid rgba(201,168,76,.3);border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 20px;flex-wrap:wrap}
+.agenda-sug-btns{display:flex;gap:6px}
+.asug-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+.asug-btn.outline{background:transparent;color:var(--accent-dark)}
+.asug-btn.outline:hover{background:rgba(201,168,76,.1)}
+.quick-actions{padding:8px 16px;border-top:1px solid var(--border);display:flex;gap:5px;flex-wrap:wrap}
+.quick-btn{padding:5px 12px;background:var(--card);border:1px solid var(--border);border-radius:20px;font-size:11px;color:var(--muted);cursor:pointer;font-family:'Inter',sans-serif;transition:all .18s;white-space:nowrap}
+.quick-btn:hover{border-color:var(--accent);color:var(--accent-dark);background:rgba(201,168,76,.07)}
+.chat-input-area{padding:12px 16px 14px;border-top:1px solid var(--border);background:var(--sidebar)}
+.input-wrap{display:flex;gap:8px;align-items:flex-end}
+.input-wrap textarea{flex:1;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;resize:none;max-height:120px;min-height:44px;line-height:1.5;transition:all .15s}
+.input-wrap textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,168,76,.12)}
+.input-wrap textarea::placeholder{color:var(--muted)}
+.send-btn{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),#E8C87A);border:none;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all .18s;flex-shrink:0;color:#fff;box-shadow:0 2px 8px rgba(201,168,76,.3)}
+.send-btn:hover{box-shadow:0 4px 14px rgba(201,168,76,.5);transform:translateY(-1px)}
+
+/* ===== AGENDA FULLSCREEN ===== */
+#agenda-panel{display:none;position:fixed;inset:0;z-index:400;background:var(--bg);flex-direction:column;overflow:hidden}
+.agenda-topbar{padding:0 24px;border-bottom:1px solid var(--border);background:var(--sidebar);display:flex;align-items:center;justify-content:space-between;height:58px;gap:12px;box-shadow:0 1px 6px rgba(100,70,30,.06)}
+.agenda-main-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:var(--text)}
+.av-tabs{display:flex;gap:4px}
+.av-tab{padding:6px 16px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+.av-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.agenda-close-btn{background:none;border:1px solid var(--border);cursor:pointer;color:var(--text2);padding:6px 14px;border-radius:20px;font-family:'Inter',sans-serif;font-size:12px;transition:all .15s}
+.agenda-close-btn:hover{border-color:var(--danger);color:var(--danger)}
+
+/* Day pill tabs */
+.day-tabs-bar{display:flex;gap:8px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--sidebar);overflow-x:auto}
+.day-tabs-bar::-webkit-scrollbar{height:3px}
+.day-pill{display:flex;flex-direction:column;align-items:center;padding:10px 20px;border-radius:14px;border:1px solid var(--border);background:var(--card);cursor:pointer;transition:all .18s;min-width:95px;gap:3px}
+.day-pill:hover{border-color:var(--accent);background:rgba(201,168,76,.06)}
+.day-pill.active{border-color:var(--accent);background:linear-gradient(135deg,rgba(201,168,76,.18),rgba(201,168,76,.07));box-shadow:0 2px 10px rgba(201,168,76,.18)}
+.day-pill-name{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.day-pill.active .day-pill-name{color:var(--accent-dark)}
+.day-pill-num{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:var(--text);line-height:1}
+.day-pill.today .day-pill-num{color:var(--accent)}
+.day-pill-posts{font-size:10px;color:var(--muted)}
+.day-pill.active .day-pill-posts{color:var(--accent-dark);font-weight:600}
+
+/* Agenda body */
+.agenda-body{flex:1;overflow-y:auto;padding:28px 32px}
+.day-view{flex-direction:column;gap:0;display:flex}
+.day-view-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.day-view-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:600;color:var(--text)}
+.day-view-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.btn-add-post{padding:9px 22px;background:linear-gradient(135deg,var(--accent),#E8C87A);border:none;border-radius:20px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 2px 8px rgba(201,168,76,.25);transition:all .18s}
+.btn-add-post:hover{box-shadow:0 4px 14px rgba(201,168,76,.4);transform:translateY(-1px)}
+.posts-list{display:flex;flex-direction:column;gap:16px}
+
+/* Post card */
+.post-card{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);transition:all .18s}
+.post-card:hover{box-shadow:var(--shadow-md);border-color:rgba(201,168,76,.3)}
+.post-card-header{display:flex;align-items:center;gap:10px;padding:14px 20px 12px;border-bottom:1px solid var(--border);background:var(--bg2)}
+.post-type-pill{padding:4px 13px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;background:rgba(201,168,76,.15);color:var(--accent-dark)}
+.post-time{font-size:12px;color:var(--muted);font-weight:500}
+.post-card-btns{margin-left:auto;display:flex;gap:6px}
+.pca-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:10px;color:var(--muted);cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;font-weight:500}
+.pca-btn:hover{border-color:var(--accent);color:var(--accent-dark)}
+.pca-btn.del:hover{border-color:var(--danger);color:var(--danger)}
+.post-card-body{padding:18px 20px}
+.post-theme{font-size:16px;font-weight:600;color:var(--text);margin-bottom:10px;line-height:1.4}
+.post-caption{font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:12px;white-space:pre-line}
+.post-goal{font-size:11px;color:var(--muted);padding-top:10px;border-top:1px solid var(--border)}
+.post-checklist{padding:12px 20px 16px;border-top:1px solid var(--border)}
+.checklist-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.check-item{display:flex;align-items:center;gap:8px;margin-bottom:5px;cursor:pointer}
+.check-item input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;cursor:pointer;flex-shrink:0}
+.check-item label{font-size:13px;color:var(--text2);cursor:pointer;transition:all .15s;user-select:none;line-height:1.4}
+.check-item input:checked+label{text-decoration:line-through;color:var(--muted)}
+.empty-day-msg{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-day-msg .ei{font-size:46px;margin-bottom:14px}
+.empty-day-msg h3{font-family:'Playfair Display',serif;font-size:17px;color:var(--text2);margin-bottom:8px}
+.empty-day-msg p{font-size:12px;line-height:1.7}
+
+/* Master view */
+#view-master{display:none}
+.master-lbl-row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.master-lbl{text-align:center;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.master-cells{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.mcell{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;min-height:90px;cursor:pointer;transition:all .18s}
+.mcell:hover{border-color:var(--accent);box-shadow:0 2px 10px rgba(201,168,76,.12)}
+.mcell.hp{background:linear-gradient(135deg,rgba(201,168,76,.09),rgba(201,168,76,.03));border-color:rgba(201,168,76,.28)}
+.mcell.tc{border-color:var(--accent);box-shadow:0 0 0 2px rgba(201,168,76,.18)}
+.mcell-d{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:var(--text)}
+.mcell-c{font-size:10px;font-weight:700;color:var(--accent);margin-top:2px}
+.mcell-prev{font-size:10px;color:var(--text2);margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* NOTES — anchored top-right, not over send button */
+#notes-panel{display:none;position:fixed;top:66px;right:14px;z-index:499;width:336px;max-height:460px;background:var(--sidebar);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-md);flex-direction:column;overflow:hidden}
+.notes-hdr{padding:13px 15px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.notes-hdr-title{font-family:'Playfair Display',serif;font-size:13px;font-weight:600;color:var(--text)}
+.notes-hdr-ctx{font-size:10px;color:var(--muted);margin-top:1px}
+.notes-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;padding:2px;border-radius:4px;transition:all .15s}
+.notes-close:hover{color:var(--text)}
+.notes-ta{border:none;outline:none;background:transparent;resize:none;padding:13px 15px;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);line-height:1.7;min-height:210px;width:100%}
+.notes-ta::placeholder{color:var(--muted)}
+.notes-ftr{padding:8px 12px;border-top:1px solid var(--border);display:flex;gap:6px}
+.notes-save{padding:6px 14px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+.notes-save:hover{opacity:.88}
+.notes-ali{padding:6px 12px;background:none;border:1px solid var(--accent);border-radius:8px;color:var(--accent-dark);font-size:11px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+.notes-ali:hover{background:rgba(201,168,76,.08)}
+
+/* SETTINGS, MODALS */
+.overlay{position:fixed;inset:0;background:rgba(44,35,24,.55);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);transform:translateZ(0)}
+.modal-box{background:var(--sidebar);border:1px solid var(--border);border-radius:16px;padding:26px;width:510px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-md)}
+.modal-box h2,.modal-box .modal-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;margin-bottom:18px;color:var(--text)}
+.fg{margin-bottom:11px}
+.fg label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.fg input,.fg textarea,.fg select{width:100%;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:9px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:all .15s}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,168,76,.1)}
+.fg textarea{resize:vertical;min-height:65px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.btn{padding:8px 16px;border-radius:9px;font-size:12px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;border:1px solid var(--border);background:var(--card);color:var(--text);transition:all .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent-dark)}
+.btn-p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-p:hover{opacity:.9;color:#fff;box-shadow:0 4px 12px rgba(201,168,76,.3)}
+#post-modal{display:none;position:fixed;inset:0;background:rgba(44,35,24,.55);z-index:600;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:11px 20px;border-radius:11px;font-size:12px;font-weight:500;z-index:9999;animation:sli .2s ease;white-space:nowrap;box-shadow:var(--shadow-md)}
+@keyframes sli{from{transform:translateX(-50%) translateY(8px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* ═══════════════════════════════════════
+   RESPONSIVO — MOBILE & TABLET
+═══════════════════════════════════════ */
+
+/* Botão hamburguer */
+#menu-toggle{display:none;position:fixed;top:10px;left:10px;z-index:500;
+  width:38px;height:38px;background:var(--gold);border:none;border-radius:10px;
+  cursor:pointer;font-size:18px;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.2)}
+
+/* Overlay escuro ao abrir sidebar mobile */
+#sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:399;backdrop-filter:blur(2px)}
+
+/* Client actions sempre visíveis no touch */
+@media (hover:none){
+  .client-actions{display:flex !important}
+}
+
+/* ── TABLET (até 1024px) ── */
+@media(max-width:1024px){
+  #sidebar{width:240px}
+  .network-bar{gap:4px}
+  .net-btn{padding:4px 8px;font-size:10px}
+  .chat-header{flex-wrap:wrap;gap:8px;padding:10px 14px}
+}
+
+/* ── MOBILE (até 768px) ── */
+@media(max-width:768px){
+  /* ESTRUTURA BASE — tudo em coluna, altura total da tela */
+  body{flex-direction:row;height:100dvh;overflow:hidden}
+
+  /* Sidebar vira drawer lateral */
+  #sidebar{
+    position:fixed;top:0;left:0;height:100dvh;width:82%;max-width:300px;
+    z-index:400;transform:translateX(-100%);transition:transform .25s ease;
+    box-shadow:4px 0 24px rgba(0,0,0,.35)
+  }
+  #sidebar.open{transform:translateX(0)}
+  #sidebar-overlay.open{display:block}
+  #menu-toggle{display:flex}
+
+  /* Main ocupa tela toda em coluna */
+  #main{
+    display:flex;flex-direction:column;
+    width:100%;height:100dvh;
+    overflow:hidden;position:relative;z-index:1
+  }
+
+  /* Chat area ocupa todo o espaço restante */
+  #chat-area{
+    display:flex !important;flex-direction:column;
+    flex:1;min-height:0;overflow:hidden;
+    width:100%
+  }
+
+  /* Chat header compacto com espaço pro botão menu */
+  .chat-header{
+    padding:10px 12px 8px;
+    padding-top:max(10px, env(safe-area-inset-top));
+    flex-direction:column;align-items:flex-start;gap:6px;
+    flex-shrink:0
+  }
+  .chat-header-left{gap:8px;padding-left:46px}
+  .chat-client-avatar{width:30px;height:30px;font-size:12px}
+  .chat-client-name{font-size:13px}
+  .chat-client-meta{font-size:10px}
+
+  /* Redes sociais em scroll horizontal */
+  .network-bar{
+    width:100%;overflow-x:auto;flex-wrap:nowrap;
+    padding:4px 0 4px 46px;gap:5px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none
+  }
+  .network-bar::-webkit-scrollbar{display:none}
+  .net-btn{flex-shrink:0;padding:4px 9px;font-size:10px}
+  .network-label{display:none}
+
+  /* Mensagens — flex:1 para ocupar espaço disponível */
+  .chat-messages{
+    flex:1;min-height:0;
+    overflow-y:auto;padding:12px;
+    display:flex;flex-direction:column;gap:12px;
+    -webkit-overflow-scrolling:touch
+  }
+  .msg{max-width:88%;font-size:13px;line-height:1.6}
+
+  /* Quick actions scroll horizontal — altura fixa */
+  .quick-actions{
+    flex-shrink:0;flex-wrap:nowrap;
+    overflow-x:auto;padding:6px 12px;gap:6px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    border-top:1px solid var(--border)
+  }
+  .quick-actions::-webkit-scrollbar{display:none}
+  .quick-btn{flex-shrink:0;font-size:11px;padding:5px 10px}
+
+  /* Input area — sempre visível na parte de baixo */
+  .chat-input-area{
+    flex-shrink:0;
+    padding:8px 12px;
+    padding-bottom:max(10px,env(safe-area-inset-bottom));
+    background:var(--sidebar);
+    border-top:1px solid var(--border)
+  }
+  .input-wrap{gap:8px}
+  .input-wrap textarea{
+    font-size:16px;padding:10px 12px;
+    min-height:40px;max-height:100px
+  }
+  .send-btn{width:42px;height:42px;font-size:16px;flex-shrink:0}
+
+  /* Clientes */
+  .client-actions{display:flex !important}
+  .client-item{padding:10px 8px}
+  .client-name{font-size:13px}
+
+  /* Modal fullscreen no mobile */
+  .overlay{align-items:flex-end}
+  .modal{width:100%;max-width:100%;border-radius:20px 20px 0 0;
+    max-height:90dvh;padding:20px 16px}
+
+  /* Settings fullscreen */
+  .settings-modal{width:100%;max-width:100%;border-radius:20px 20px 0 0;
+    max-height:90dvh}
+
+  /* Notas panel */
+  #notes-panel{width:100% !important;right:0 !important;
+    border-radius:20px 20px 0 0;bottom:0;top:auto;height:70dvh}
+
+  /* Agenda fullscreen */
+  #agenda-panel{width:100% !important;padding:16px !important}
+  .ag-day-btn{padding:10px 6px;font-size:11px}
+  .ag-day-num{font-size:18px}
+
+  /* Sidebar perfil */
+  #tab-profile{padding:12px 10px}
+  .pf-group input,.pf-group textarea,.pf-group select{font-size:16px}
+
+  /* No-client screen */
+  .no-client-icon{font-size:36px}
+  .no-client-title{font-size:14px}
+  .no-client-sub{font-size:12px}
+}
+
+/* ── MOBILE PEQUENO (até 380px) ── */
+@media(max-width:380px){
+  #sidebar{width:85%}
+  .msg{max-width:95%}
+  .chat-header{padding-top:55px}
+}
+</style>
+</head>
+<body>
+
+<div id="sidebar-overlay" onclick="closeSidebar()"></div>
+<button id="menu-toggle" onclick="toggleSidebar()" aria-label="Menu">&#9776;</button>
+<canvas id="deco-canvas" style="position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:0"></canvas>
+<div id="sidebar">
+  <div class="sidebar-top">
+    <div class="logo">
+      <div class="logo-icon">✨</div>
+      <div><div class="logo-text">Ali Assistente</div><div class="logo-sub">Secretária de Social Media</div></div>
+    </div>
+    <div class="sidebar-tabs">
+      <button class="stab active" id="tab-btn-clients" onclick="switchTab('clients',this)">&#128101; Clientes</button>
+      <button class="stab" id="tab-btn-profile" onclick="switchTab('profile',this)">&#9881; Perfil</button>
+    </div>
+    <button class="btn-new-client" onclick="openClientModal()">+ Nova Cliente</button>
+    <button onclick="openCeoChat()" style="width:100%;margin-top:6px;padding:8px;background:linear-gradient(135deg,#8B6BAE,#C97B84);border:none;border-radius:9px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">&#128081; Meu Espaco Pessoal</button>
+  </div>
+  <div id="tab-clients">
+    <div class="clients-label">Clientes Cadastradas</div>
+    <div class="clients-list" id="clients-list"></div>
+  </div>
+  <div id="tab-profile">
+    <div style="padding:10px 12px 4px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600">Meus dados</div>
+    <div style="padding:4px 12px 12px">
+      <div class="pf-group"><label>Seu nome</label><input id="pf-name" placeholder="Ex: Ana Silva"></div>
+      <div class="pf-group"><label>Agência / Nome profissional</label><input id="pf-agency" placeholder="Ex: Ali Assistente"></div>
+      <div class="pf-group"><label>Seus serviços</label><textarea id="pf-services" placeholder="Gestão de Instagram, reels, stories..."></textarea></div>
+      <div class="pf-group"><label>Seu nicho</label><input id="pf-niche" placeholder="Ex: Saúde, moda, gastronomia..."></div>
+      <div class="pf-group"><label>Seus diferenciais</label><textarea id="pf-diff" placeholder="Ex: Foco em conversão, conteúdo estratégico..."></textarea></div>
+      <button class="btn-save-profile" onclick="saveProfile()">✓ Salvar Perfil</button>
+    </div>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="api-bar" onclick="openSettings()">
+      <div class="api-bar-left"><div class="api-dot" id="api-dot"></div><span id="api-label-bar">Groq API</span></div>
+      <span style="font-size:11px;color:var(--muted)">⚙️ Config</span>
+    </div>
+  </div>
+</div>
+
+<div id="main">
+  <div id="no-client">
+    <div class="no-client-icon">✨</div>
+    <div class="no-client-divider"></div>
+    <div class="no-client-title">Olá! Sou a Ali, sua Assistente</div>
+    <div class="no-client-sub">Cadastre uma cliente ou acesse o Modo Pessoal para começar.</div>
+  </div>
+  <div id="chat-area">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="chat-client-avatar" id="hdr-avatar"></div>
+        <div><div class="chat-client-name" id="hdr-name"></div><div class="chat-client-meta" id="hdr-meta"></div></div>
+      </div>
+      <div class="header-right">
+        <button class="net-btn active" onclick="setNetwork('Instagram','📸',this)">📸 Insta</button>
+        <button class="net-btn" onclick="setNetwork('TikTok','🎵',this)">🎵 TikTok</button>
+        <button class="net-btn" onclick="setNetwork('Facebook','📘',this)">📘 FB</button>
+        <button class="net-btn" onclick="setNetwork('LinkedIn','💼',this)">💼 LinkedIn</button>
+        <button class="net-btn" onclick="setNetwork('YouTube','▶️',this)">▶️ YT</button>
+        <button class="net-btn" onclick="setNetwork('Pinterest','📌',this)">📌 Pin</button>
+        <button class="hdr-btn" onclick="toggleNotes()">📝 Notas</button>
+        <button class="hdr-btn hdr-btn-agenda" onclick="openAgenda()">📅 Agenda</button>
+      </div>
+    </div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div id="agenda-suggestion" style="display:none" class="agenda-suggestion">
+      <span style="font-size:12px;color:var(--text2);font-weight:500">✨ Ali gerou um calendário! Organizar na agenda?</span>
+      <div class="agenda-sug-btns">
+        <button class="asug-btn" onclick="autoFillAgenda()">📅 Organizar agora</button>
+        <button class="asug-btn outline" onclick="document.getElementById('agenda-suggestion').style.display='none'">Depois</button>
+      </div>
+    </div>
+    <div class="quick-actions" id="quick-actions"></div>
+    <div class="chat-input-area">
+      <div class="input-wrap">
+        <textarea id="chat-input" placeholder="Peça qualquer coisa — calendário, legendas, roteiros, ideias..." rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"
+          oninput="this.style.height='44px';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+        <button class="send-btn" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTES panel anchored top-right -->
+<div id="notes-panel">
+  <div class="notes-hdr">
+    <div><div class="notes-hdr-title">📝 Bloco de Notas</div><div class="notes-hdr-ctx" id="notes-ctx">—</div></div>
+    <button class="notes-close" onclick="toggleNotes()">✕</button>
+  </div>
+  <textarea class="notes-ta" id="notes-ta" placeholder="Anote observações, ideias, referências...&#10;A Ali lê suas notas e usa nas respostas! 💡" oninput="autoSaveNote()"></textarea>
+  <div class="notes-ftr">
+    <button class="notes-save" onclick="saveNote()">Salvar</button>
+    <button class="notes-ali" onclick="askAliNotes()">✨ Pedir ajuda à Ali</button>
+  </div>
+</div>
+
+<!-- AGENDA FULLSCREEN -->
+<div id="agenda-panel">
+  <div class="agenda-topbar">
+    <div style="display:flex;align-items:center;gap:16px">
+      <div class="agenda-main-title" id="agenda-main-title">📅 Agenda</div>
+      <div class="av-tabs">
+        <button class="av-tab active" onclick="setAgView('weekly',this)">Semanal</button>
+        <button class="av-tab" onclick="setAgView('master',this)">Mestre</button>
+      </div>
+    </div>
+    <button class="agenda-close-btn" onclick="closeAgenda()">✕ Fechar</button>
+  </div>
+  <div class="day-tabs-bar" id="day-tabs-bar"></div>
+  <div class="agenda-body">
+    <div id="view-weekly" class="day-view">
+      <div class="day-view-header">
+        <div>
+          <div class="day-view-title" id="dvtitle">Segunda-feira</div>
+          <div class="day-view-sub" id="dvsub"></div>
+        </div>
+        <button class="btn-add-post" onclick="openAddPost()">+ Adicionar post</button>
+      </div>
+      <div class="posts-list" id="posts-list"></div>
+    </div>
+    <div id="view-master">
+      <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:var(--text);margin-bottom:16px" id="master-month"></div>
+      <div class="master-lbl-row" id="master-lbls"></div>
+      <div class="master-cells" id="master-cells"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="overlay" id="settings-panel" style="display:none" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-box">
+    <h2>⚙️ Configurações</h2>
+    <div style="font-size:11px;color:var(--accent-dark);text-transform:uppercase;letter-spacing:.6px;font-weight:700;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)">🔑 Chave Groq (Gratuito)</div>
+    <div class="fg"><label>Chave API</label><input type="password" id="api-key-input" placeholder="gsk_..."></div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Pegue grátis em <strong style="color:var(--accent-dark)">console.groq.com</strong> → API Keys → Create API Key</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-p" onclick="saveApiKey()">Salvar chave</button>
+      <button class="btn" onclick="closeSettings()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CLIENTE -->
+<div class="overlay" id="client-modal" style="display:none" onclick="if(event.target===this)closeClientModal()">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title">Nova Cliente</div>
+    <div class="fr">
+      <div class="fg"><label>Nome / Empresa *</label><input id="cf-name" placeholder="Ex: Clínica Sorriso"></div>
+      <div class="fg"><label>Nicho *</label><input id="cf-niche" placeholder="Ex: Odontologia"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Cidade</label><input id="cf-city" placeholder="Ex: Joinville - SC"></div>
+      <div class="fg"><label>Instagram</label><input id="cf-ig" placeholder="@cliente"></div>
+    </div>
+    <div class="fg"><label>Público-alvo</label><input id="cf-audience" placeholder="Ex: Mulheres 25-45 anos, classe B/C"></div>
+    <div class="fg"><label>Tom de voz</label>
+      <select id="cf-tone"><option>Profissional e confiante</option><option>Casual e descontraído</option><option>Inspirador e motivacional</option><option>Educativo e informativo</option><option>Divertido e jovem</option><option>Elegante e sofisticado</option></select>
+    </div>
+    <div class="fg"><label>Objetivo principal</label><input id="cf-goal" placeholder="Ex: Aumentar agendamentos"></div>
+    <div class="fg"><label>Diferenciais / Serviços</label><textarea id="cf-diff" placeholder="Ex: Atendimento humanizado..."></textarea></div>
+    <div class="fg"><label>Observações</label><textarea id="cf-obs" placeholder="Qualquer informação importante..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeClientModal()">Cancelar</button>
+      <button class="btn btn-p" onclick="saveClient()">Salvar Cliente</button>
+    </div>
+  </div>
+</div>
+
+<!-- POST MODAL -->
+<div id="post-modal" onclick="if(event.target===this)closePostModal()">
+  <div class="modal-box">
+    <div class="modal-title" id="post-modal-title">Adicionar Post</div>
+    <div class="fr">
+      <div class="fg"><label>Tipo de post</label>
+        <select id="pm-type"><option>Feed</option><option>Reel</option><option>Stories</option><option>Carrossel</option><option>Live</option><option>Outro</option></select>
+      </div>
+      <div class="fg"><label>Horário sugerido</label><input id="pm-time" value="18:00"></div>
+    </div>
+    <div class="fg"><label>Tema / Assunto</label><input id="pm-theme" placeholder="Ex: Dica de tratamento dental"></div>
+    <div class="fg"><label>Legenda / Roteiro</label><textarea id="pm-caption" placeholder="Cole a legenda ou descreva o conteúdo..."></textarea></div>
+    <div class="fg"><label>Hashtags</label><input id="pm-hashtags" placeholder="Ex: #marketing #socialmedia #dicas"></div>
+    <div class="fg"><label>Objetivo</label><input id="pm-goal" placeholder="Ex: Engajamento, vendas, educar..."></div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:4px">
+      <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">✅ Checklist do post</div>
+      <div id="pm-checklist-items" style="display:flex;flex-direction:column;gap:6px"></div>
+      <button onclick="addCheckItem()" style="margin-top:8px;padding:4px 12px;border:1px dashed var(--border2);border-radius:8px;background:none;color:var(--muted);font-size:11px;cursor:pointer;font-family:'Inter',sans-serif">+ item</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closePostModal()">Cancelar</button>
+      <button class="btn btn-p" onclick="savePost()">Salvar Post</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS=['#C9A84C','#7A9E7E','#C97B84','#8B6BAE','#5B9EC9','#C9956B','#6BAEC9','#AEC96B'];
+const DS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const DF=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'];
+const DEF_CHK=['Arte criada','Legenda revisada','Hashtags adicionadas','Post agendado / publicado'];
+
+let S={
+  clients:[],sel:null,ceo:false,apiKey:'',
+  profile:{name:'',agency:'',services:'',niche:'',diff:''},
+  editClientId:null,net:'Instagram',netEmoji:'📸',
+  chatHist:{},notes:{},agendas:{},
+  agView:'weekly',agDay:0,editPostKey:null,lastAI:null,greeted:{}
+};
+
+function sv(){try{localStorage.setItem('ali_v3',JSON.stringify(S));}catch(e){}}
+function ld(){try{const s=localStorage.getItem('ali_v3');if(s)Object.assign(S,JSON.parse(s));}catch(e){}}
+function ck(){return S.ceo?'ceo':S.sel?.id||null;}
+function hist(){const k=ck();if(!k)return[];if(!S.chatHist[k])S.chatHist[k]=[];return S.chatHist[k];}
+function setHist(a){const k=ck();if(k)S.chatHist[k]=a;}
+function getNote(){return S.notes[ck()]||'';}
+function setNote(v){const k=ck();if(k)S.notes[k]=v;}
+function getAg(){
+  const k=ck();if(!k)return Array(7).fill(null).map(()=>[]);
+  if(!S.agendas[k]||S.agendas[k].length!==7)S.agendas[k]=Array(7).fill(null).map(()=>[]);
+  return S.agendas[k];
+}
+function setAg(a){const k=ck();if(k)S.agendas[k]=a;}
+
+function needsGreet(){
+  const k=ck();if(!k)return false;
+  const d=new Date().toDateString();
+  if(S.greeted[k]!==d){S.greeted[k]=d;sv();return true;}
+  return false;
+}
+
+const QUICK={
+  Instagram:[['📅 Semana no Feed','Monta meu calendário de posts no Feed do Instagram para essa semana'],['🎥 Roteiro Reel','Cria um roteiro completo de Reel com gancho forte'],['📱 7 Stories','Cria uma sequência de 7 Stories para engajar'],['✍️ Legenda Feed','Cria uma legenda pronta para post no Feed'],['💡 10 Ideias','10 ideias de conteúdo para o Instagram desse cliente'],['#️⃣ Hashtags','Sugere as melhores hashtags para esse cliente no Instagram']],
+  TikTok:[['📅 Semana TikTok','Calendário de vídeos no TikTok para essa semana'],['🎥 Roteiro TikTok','Roteiro de vídeo curto com gancho nos primeiros 3 segundos'],['💡 10 Ideias','10 ideias de vídeo para o TikTok desse cliente'],['⏰ Horários','Melhores horários para postar no TikTok para esse público']],
+  Facebook:[['📅 Semana Facebook','Calendário de posts no Facebook para essa semana'],['📝 Post completo','Post completo para o Facebook desse cliente'],['💡 10 Ideias','10 ideias de conteúdo para o Facebook desse cliente']],
+  LinkedIn:[['📅 Semana LinkedIn','Calendário de posts no LinkedIn para essa semana'],['✍️ Post LinkedIn','Post de autoridade para LinkedIn desse cliente'],['💡 10 Ideias','10 ideias de conteúdo para o LinkedIn desse cliente']],
+  YouTube:[['📅 Mês YouTube','Calendário de vídeos no YouTube para esse mês'],['🎬 Roteiro','Roteiro completo de vídeo para YouTube desse cliente'],['💡 10 Ideias','10 ideias de vídeo para o YouTube desse cliente']],
+  Pinterest:[['📅 Semana Pinterest','Calendário de pins para essa semana'],['📌 5 Ideias','5 ideias de pins para o Pinterest desse cliente']]
+};
+const CEO_Q={
+  Instagram:[['📅 Minha semana','Monta meu calendário pessoal no Instagram para essa semana como social media CEO'],['🎥 Reel de autoridade','Cria um roteiro de Reel mostrando minha autoridade como social media'],['💡 Marca pessoal','10 ideias de conteúdo para minha marca pessoal no Instagram'],['✍️ Legenda captação','Cria uma legenda para atrair novos clientes para minha agência']],
+  TikTok:[['📅 Minha semana','Calendário pessoal no TikTok para essa semana'],['🎥 Vídeo autoridade','Roteiro de vídeo mostrando minha expertise como social media']],
+  Facebook:[['📅 Semana','Calendário pessoal no Facebook para essa semana'],['📣 Captação','Post para captar clientes pelo Facebook']],
+  LinkedIn:[['📅 Semana','Calendário pessoal no LinkedIn para essa semana'],['✍️ Post autoridade','Post de autoridade sobre social media para meu LinkedIn']],
+  YouTube:[['📅 Mês','Calendário de vídeos pessoais para meu YouTube'],['🎬 Tutorial','Roteiro de vídeo ensinando algo sobre social media']],
+  Pinterest:[['📅 Semana','Calendário pessoal no Pinterest'],['📌 Marca pessoal','5 ideias de pins para minha marca pessoal']]
+};
+
+function renderQA(){
+  const qs=(S.ceo?CEO_Q:QUICK)[S.net]||(S.ceo?CEO_Q:QUICK).Instagram;
+  document.getElementById('quick-actions').innerHTML=qs.map(q=>`<button class="quick-btn" onclick="quickSend('${q[1].replace(/'/g,"\\'")}')"> ${q[0]}</button>`).join('');
+}
+function setNetwork(n,e,el){S.net=n;S.netEmoji=e;document.querySelectorAll('.net-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderQA();sv();}
+function switchTab(t,el){document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));el.classList.add('active');document.getElementById('tab-clients').style.display=t==='clients'?'flex':'none';document.getElementById('tab-profile').style.display=t==='profile'?'flex':'none';}
+
+function renderClients(){
+  const list=document.getElementById('clients-list');
+  if(!S.clients.length){list.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:11px;line-height:1.8">Nenhuma cliente ainda.<br>Clique em "+ Nova Cliente"</div>';return;}
+  list.innerHTML=S.clients.map((c,i)=>`
+    <div class="client-item ${S.sel?.id===c.id&&!S.ceo?'active':''}" onclick="openClient('${c.id}')">
+      <div class="client-avatar" style="background:${COLORS[i%COLORS.length]}22;color:${COLORS[i%COLORS.length]}">${c.name.charAt(0).toUpperCase()}</div>
+      <div class="client-info"><div class="client-name">${eh(c.name)}</div><div class="client-niche">${eh(c.niche||'')}</div></div>
+      <div class="client-actions">
+        <button class="icon-btn" onclick="event.stopPropagation();openClientModal('${c.id}')">✏️</button>
+        <button class="icon-btn" onclick="event.stopPropagation();deleteClient('${c.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function openClient(id){closeSidebarOnMobile();
+  const c=S.clients.find(x=>x.id===id);if(!c)return;
+  S.sel=c;S.ceo=false;sv();
+  document.getElementById('no-client').style.display='none';
+  document.getElementById('chat-area').style.display='flex';
+  const i=S.clients.indexOf(c),col=COLORS[i%COLORS.length];
+  const av=document.getElementById('hdr-avatar');av.textContent=c.name.charAt(0).toUpperCase();av.style.background=col+'22';av.style.color=col;
+  document.getElementById('hdr-name').textContent=c.name;
+  document.getElementById('hdr-meta').textContent=(c.niche||'')+(c.city?' • '+c.city:'');
+  applyAPI();renderClients();renderQA();syncNotes();
+  restoreChat(()=>`Olá! 🌸 Sou a **Ali**, sua assistente de social media.\n\nEstou pronta para trabalhar com **${c.name}** ${S.netEmoji}\n\n• **Nicho:** ${c.niche||'—'}\n• **Público:** ${c.audience||'—'}\n• **Tom:** ${c.tone||'profissional'}\n• **Objetivo:** ${c.goal||'—'}\n\nUse os atalhos abaixo ou me peça qualquer coisa! 👇`);
+}
+
+function pauseDeco(){const cv=document.getElementById('deco-canvas');if(cv)cv.style.visibility='hidden';}
+function resumeDeco(){const cv=document.getElementById('deco-canvas');if(cv)cv.style.visibility='visible';}
+function openClientModal(id){pauseDeco();
+  S.editClientId=typeof id==='string'?id:null;
+  const c=S.editClientId?S.clients.find(x=>x.id===S.editClientId):null;
+  document.getElementById('modal-title').textContent=c?'Editar Cliente':'Nova Cliente';
+  ['name','niche','city'].forEach(k=>{document.getElementById('cf-'+k).value=c?.[k]||'';});
+  document.getElementById('cf-ig').value=c?.instagram||'';
+  document.getElementById('cf-audience').value=c?.audience||'';
+  document.getElementById('cf-tone').value=c?.tone||'Profissional e confiante';
+  document.getElementById('cf-goal').value=c?.goal||'';
+  document.getElementById('cf-diff').value=c?.differentials||'';
+  document.getElementById('cf-obs').value=c?.obs||'';
+  document.getElementById('client-modal').style.display='flex';
+}
+function closeClientModal(){document.getElementById('client-modal').style.display='none';resumeDeco();}
+function saveClient(){
+  const name=document.getElementById('cf-name').value.trim();if(!name){toast('Nome é obrigatório','w');return;}
+  const obj={id:S.editClientId||Date.now().toString(),name,niche:document.getElementById('cf-niche').value.trim(),city:document.getElementById('cf-city').value.trim(),instagram:document.getElementById('cf-ig').value.trim(),audience:document.getElementById('cf-audience').value.trim(),tone:document.getElementById('cf-tone').value,goal:document.getElementById('cf-goal').value.trim(),differentials:document.getElementById('cf-diff').value.trim(),obs:document.getElementById('cf-obs').value.trim()};
+  if(S.editClientId){const idx=S.clients.findIndex(x=>x.id===S.editClientId);if(idx>-1){S.clients[idx]=obj;if(S.sel?.id===obj.id)S.sel=obj;}}else{S.clients.push(obj);}
+  sv();renderClients();closeClientModal();openClient(obj.id);toast(S.editClientId?'Atualizada! ✓':'Adicionada! ✓');
+}
+function deleteClient(id){
+  const cl=S.clients.find(x=>x.id===id);
+  if(!confirm('Remover '+( cl?cl.name:'esta cliente')+'? Esta acao nao pode ser desfeita.'))return;
+  S.clients=S.clients.filter(x=>x.id!==id);delete S.chatHist[id];delete S.notes[id];delete S.agendas[id];
+  if(S.sel?.id===id){S.sel=null;document.getElementById('chat-area').style.display='none';document.getElementById('no-client').style.display='flex';}
+  sv();renderClients();
+}
+
+function openCeoTab(el){openCeoChat();}
+function openCeoChat(){closeSidebarOnMobile();
+  var p=S.profile||{};
+  if(!p.name){
+    var bp=document.getElementById('tab-btn-profile');
+    if(bp)switchTab('profile',bp);
+    toast('Preencha e salve seu Perfil primeiro','w');
+    return;
+  }
+  var bc=document.getElementById('tab-btn-clients');
+  if(bc)switchTab('clients',bc);
+  activateCeo(p);
+}
+function activateCeo(p){
+  S.ceo=true;S.sel=null;sv();renderClients();
+  document.getElementById('no-client').style.display='none';document.getElementById('chat-area').style.display='flex';
+  const av=document.getElementById('hdr-avatar');av.textContent='👑';av.style.background='linear-gradient(135deg,#E8C87A,#C9A84C)';av.style.color='#fff';
+  document.getElementById('hdr-name').textContent=(p.name||'CEO')+' — Modo Pessoal';
+  document.getElementById('hdr-meta').textContent=(p.agency||'Ali Assistente')+' • Meu conteúdo';
+  applyAPI();renderQA();syncNotes();
+  restoreChat(()=>`Olá, **${p.name}**! 👑\n\nSou a **Ali** e estou no seu modo pessoal!\n\n**O que posso fazer:**\n• 📅 Montar seu calendário semanal\n• 💡 Criar ideias para sua marca pessoal\n• ✍️ Escrever legendas prontas\n• 🎥 Criar roteiros de Reels\n• 🧠 Estratégia de posicionamento\n• 📣 Conteúdo para atrair novas clientes\n\nQual rede está ativa? Me diga o que precisa! 🌟`);
+}
+
+function loadProfile(){const p=S.profile||{};['name','agency','services','niche','diff'].forEach(k=>{const el=document.getElementById('pf-'+k);if(el)el.value=p[k]||'';});}
+function saveProfile(){
+  S.profile={name:document.getElementById('pf-name').value.trim(),agency:document.getElementById('pf-agency').value.trim(),services:document.getElementById('pf-services').value.trim(),niche:document.getElementById('pf-niche').value.trim(),diff:document.getElementById('pf-diff').value.trim()};
+  sv();
+  toast('Perfil salvo!');
+  var bc=document.getElementById('tab-btn-clients');
+  if(bc)switchTab('clients',bc);
+  if(!S.sel&&!S.ceo){var fn=(S.profile.name||'').split(' ')[0];var nc=document.getElementById('no-client');if(nc){nc.style.display='flex';nc.innerHTML='<div class="no-client-icon">&#10024;</div><div class="no-client-title">Ol&#225;'+(fn?', '+fn:'')+'!</div><div class="no-client-sub">Perfil salvo. Selecione uma cliente ou acesse seu Espaco Pessoal.</div>';}}
+}
+
+function openSettings(){pauseDeco();document.getElementById('settings-panel').style.display='flex';document.getElementById('api-key-input').value=S.apiKey||'';}
+function closeSettings(){document.getElementById('settings-panel').style.display='none';resumeDeco();}
+function saveApiKey(){S.apiKey=document.getElementById('api-key-input').value.trim();sv();applyAPI();closeSettings();toast('Chave salva! ✓');}
+function applyAPI(){const dot=document.getElementById('api-dot'),lbl=document.getElementById('api-label-bar');if(S.apiKey){dot&&(dot.className='api-dot ok');lbl&&(lbl.textContent='Groq ✓');}else{dot&&(dot.className='api-dot err');lbl&&(lbl.textContent='Groq — sem chave');}}
+
+function ctxBlock(){
+  const cl=S.sel,p=S.profile||{},n=getNote();
+  const days=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+  let x='';
+  if(p.name||p.agency){x+=`=== PROFISSIONAL ===\nNome: ${p.name||'Social Media'}\nAgência: ${p.agency||'Ali Assistente'}\nServiços: ${p.services||'gestão de redes sociais'}\nNicho: ${p.niche||'não informado'}\nDiferenciais: ${p.diff||'não informado'}`;}
+  if(S.ceo){x+=`\n\n=== MODO PESSOAL - CEO DA PRÓPRIA MARCA ===\nTrate como cliente VIP. Objetivo: posicionamento como autoridade, atrair clientes.\nNicho pessoal: ${p.niche||'social media e marketing digital'}\nTom: autêntico, especialista, inspirador`;}
+  else if(cl){x+=`\n\n=== CLIENTE ATIVA ===\nNome: ${cl.name}\nNicho: ${cl.niche||''}\nCidade: ${cl.city||''}\nInstagram: ${cl.instagram||''}\nPúblico: ${cl.audience||''}\nTom: ${cl.tone||'profissional'}\nObjetivo: ${cl.goal||''}\nDiferenciais: ${cl.differentials||''}\nObs: ${cl.obs||''}`;}
+  x+=`\n\n=== PLATAFORMA ATIVA: ${S.net} ===`;
+  try{
+    const ag=getAg();const lines=[];
+    days.forEach((d,i)=>{if(ag[i]&&ag[i].length)ag[i].forEach(post=>{
+      lines.push(`${d}: [${post.type||'Post'}] ${post.time||''} - ${post.theme||''} | Legenda: ${post.caption||'sem legenda'} | ${post.hashtags||''}`);
+    });});
+    if(lines.length){x+='\n\n=== AGENDA JA PLANEJADA (use como referencia) ===\n'+lines.join('\n');}
+  }catch(e){}
+  if(n)x+=`\n\n=== NOTAS IMPORTANTES ===\n${n}`;
+  return x;
+}
+function sysP(first){
+  const ctx=ctxBlock();
+  const cl=S.sel,p=S.profile||{};
+  const clientName=S.ceo?(p.name||'você'):(cl?cl.name:'o cliente');
+  const niche=S.ceo?(p.niche||'social media'):(cl?cl.niche||'o nicho':'o nicho');
+  const audience=S.ceo?'profissionais e empreendedores':(cl?cl.audience||'público geral':'público geral');
+  const tone=S.ceo?'autêntico e especialista':(cl?cl.tone||'profissional':'profissional');
+  const pres=first
+    ?`Você é a Ali, assistente de social media altamente inteligente e criativa. Na primeira mensagem se apresente brevemente como Ali e já mostre que conhece o contexto do cliente.`
+    :`Você é a Ali, assistente de social media altamente inteligente e criativa. NAO se apresente. Vá direto com ideias incríveis e específicas.`;
+  return `${pres}
+
+${ctx}
+
+=== COMO AGIR ===
+Você NAO e um robo que segue templates. Voce e uma estrategista criativa que:
+
+1. CONHECE PROFUNDAMENTE: absorveu tudo sobre ${clientName} - nicho (${niche}), publico (${audience}), tom (${tone}). Use em CADA resposta de forma especifica e natural.
+
+2. PENSA ESTRATEGICAMENTE: antes de sugerir, pense se aquilo vai realmente funcionar para ${clientName} no ${S.net} e se esta alinhado com o objetivo deles.
+
+3. E CRIATIVA DE VERDADE: nao sugira coisas obvias. Traga angulos unicos, hooks que param o scroll, ideias que so fazem sentido para ${clientName} especificamente.
+
+4. ENTREGA CONTEUDO PRONTO: quando pedir legenda - entrega COMPLETA, pronta para publicar, com gancho poderoso, desenvolvimento, CTA e hashtags. Sem atalhos.
+
+5. INTEGRA TUDO: se ha agenda preenchida, notas ou historico de conversa, usa tudo isso. Nunca ignora informacoes ja fornecidas.
+
+6. TEM PERSONALIDADE: e direta, entusiasmada, parceira. Pode dar opiniao, pode sugerir algo diferente se achar melhor.
+
+7. ADAPTA PARA ${S.net}: Instagram = estetica e storytelling. TikTok = primeiros 3 segundos e trends. LinkedIn = autoridade e valor. Facebook = comunidade. YouTube = retencao. Pinterest = inspiracao visual.
+
+=== REGRA DE CALENDARIO (quando gerar planejamento semanal) ===
+- Maximo 1 post por dia, 5 dias (Seg a Sex)
+- OBRIGATORIO este formato exato para cada dia:
+
+Segunda-feira
+Postagem: [tema especifico e criativo para ${clientName}]
+Legenda: [legenda COMPLETA pronta para publicar com gancho + desenvolvimento + CTA]
+Hashtags: #tag1 #tag2 #tag3 #tag4 #tag5
+Hora de postagem: HH:MM
+Objetivo: [engajamento / vendas / autoridade / relacionamento / educar]
+
+[repetir para Terca, Quarta, Quinta, Sexta]
+
+=== LINGUA E FORMATO ===
+- SEMPRE em portugues brasileiro
+- Respostas ricas e organizadas - use negrito e emojis com moderacao
+- Nunca seja generica - cada resposta deve parecer feita so para ${clientName}`;
+}
+function detCal(t){const l=t.toLowerCase();return(l.includes('segunda')&&(l.includes('terça')||l.includes('quarta')))||l.includes('calendário')||l.includes('cronograma semanal')||(l.includes('semana')&&(l.includes('feed')||l.includes('reel')||l.includes('stories')));}
+
+function parseCal(text){
+  // Estrutura: {0:{theme,type,time,caption,hashtags,goal}, ...}
+  const ag=Array(7).fill(null).map(()=>[]);
+  const dm={'segunda':0,'terca':1,'terça':1,'quarta':2,'quinta':3,'sexta':4,'sabado':5,'sábado':5,'domingo':6};
+  const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const lines=text.split('\n');
+  let cur=-1, curPost=null;
+
+  function pushPost(){
+    if(cur>=0 && curPost && (curPost.theme||curPost.caption)){
+      // Máximo 1 post por dia
+      if(ag[cur].length===0){
+        curPost.checklist=DEF_CHK.map(l=>({label:l,done:false}));
+        ag[cur].push(curPost);
+      }
+      curPost=null;
+    }
+  }
+
+  for(const raw of lines){
+    const line=raw.trim();
+    if(!line)continue;
+    const ln=normalize(line).replace(/[*#_]/g,'').trim();
+
+    // Detectar dia da semana
+    let dayFound=false;
+    for(const[n,i] of Object.entries(dm)){
+      if(ln.startsWith(n)){pushPost();cur=i;curPost={type:'Feed',time:'18:00',theme:'',caption:'',hashtags:'',goal:''};dayFound=true;break;}
+    }
+    if(dayFound)continue;
+    if(cur<0||!curPost)continue;
+
+    const ll=line.toLowerCase();
+
+    // Tipo de post
+    if(ll.includes('reel'))curPost.type='Reel';
+    else if(ll.includes('stories')||ll.includes('story'))curPost.type='Stories';
+    else if(ll.includes('carrossel'))curPost.type='Carrossel';
+    else if(ll.includes('feed'))curPost.type='Feed';
+
+    // Horário
+    const tMatch=line.match(/(\d{1,2})[h:](\d{2})?/i);
+    if(tMatch&&parseInt(tMatch[1])>=6&&parseInt(tMatch[1])<=23){
+      curPost.time=tMatch[1].padStart(2,'0')+':'+(tMatch[2]||'00');
+    }
+
+    // Postagem/Tema
+    if(/postagem|tema|assunto|conteudo|conteúdo/i.test(ll)){
+      const v=line.replace(/[*_]/g,'').replace(/postagem|tema|assunto|conteúdo|conteudo/i,'').replace(/^[:\s]+/,'').trim();
+      if(v.length>4&&!curPost.theme)curPost.theme=v.substring(0,140);
+    }
+    // Legenda
+    else if(/legenda/i.test(ll)){
+      const v=line.replace(/[*_]/g,'').replace(/legenda/i,'').replace(/^[:\s]+/,'').trim();
+      if(v.length>4)curPost.caption=v.substring(0,400);
+    }
+    // Hashtags
+    else if(/hashtag|#/i.test(ll)){
+      const tags=line.match(/#[\w\u00C0-\u024F]+/g)||[];
+      if(tags.length)curPost.hashtags=tags.join(' ');
+    }
+    // Objetivo/Hora de postagem
+    else if(/objetivo|hora de postagem|horário/i.test(ll)){
+      const v=line.replace(/[*_]/g,'').replace(/objetivo|hora de postagem|horário/i,'').replace(/^[:\s]+/,'').trim();
+      if(v.length>2&&!curPost.goal)curPost.goal=v.substring(0,100);
+    }
+    // Linha de conteúdo livre (se tema ainda não definido)
+    else{
+      const clean=line.replace(/^[-•*#\s]+/,'').replace(/[*_]/g,'').trim();
+      if(clean.length>8&&!curPost.theme)curPost.theme=clean.substring(0,140);
+    }
+  }
+  pushPost();
+  return ag;
+}
+
+async function sendChat(){
+  const inp=document.getElementById('chat-input');const msg=inp.value.trim();if(!msg)return;
+  if(!S.apiKey){toast('Configure a chave Groq em ⚙️','w');return;}
+  if(!S.sel&&!S.ceo){toast('Selecione uma cliente primeiro','w');return;}
+  inp.value='';inp.style.height='44px';
+  addUserMsg(msg);
+  const h=hist();const first=needsGreet()&&h.length===0;
+  h.push({role:'user',content:msg});
+  const tid=addThinking();
+  try{
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.apiKey},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:2048,messages:[{role:'system',content:sysP(first)},...h.map(m=>({role:m.role,content:m.content}))]})});
+    const d=await res.json();if(!res.ok)throw new Error(d.error?.message||'Erro na API');
+    const reply=d.choices?.[0]?.message?.content||'';
+    removeThinking(tid);addAIMsg(reply);
+    h.push({role:'assistant',content:reply});if(h.length>40)h.splice(0,h.length-40);
+    setHist(h);S.lastAI=reply;sv();
+    if(detCal(reply))document.getElementById('agenda-suggestion').style.display='flex';
+  }catch(e){removeThinking(tid);addAIMsg('❌ Erro: '+e.message);}
+}
+function quickSend(msg){document.getElementById('chat-input').value=msg;sendChat();}
+
+function restoreChat(wt){
+  const msgs=document.getElementById('chat-messages');msgs.innerHTML='';
+  const h=hist();
+  if(!h.length){addAIMsg(wt());}
+  else{h.forEach(m=>{if(m.role==='user')addUserMsg(m.content,false);else addAIMsg(m.content,false);});msgs.scrollTop=msgs.scrollHeight;}
+}
+function addUserMsg(t,sc=true){const msgs=document.getElementById('chat-messages');const w=document.createElement('div');w.className='msg-wrap user';w.innerHTML=`<div class="msg-sender">Você</div><div class="msg user">${eh(t)}</div>`;msgs.appendChild(w);if(sc)msgs.scrollTop=msgs.scrollHeight;}
+function addAIMsg(t,sc=true){const msgs=document.getElementById('chat-messages');const w=document.createElement('div');w.className='msg-wrap ai';const ctx=S.ceo?'Modo Pessoal':(S.sel?.name||'Ali');w.innerHTML=`<div class="msg-sender">✨ Ali • ${ctx} • ${S.netEmoji} ${S.net}</div><div class="msg ai">${fmt(t)}</div>`;msgs.appendChild(w);if(sc)msgs.scrollTop=msgs.scrollHeight;}
+let _tc=0;
+function addThinking(){const id='th-'+(++_tc);const msgs=document.getElementById('chat-messages');const w=document.createElement('div');w.className='msg-wrap ai';w.id=id;w.innerHTML=`<div class="msg-sender">✨ Ali pensando...</div><div class="thinking-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;msgs.appendChild(w);msgs.scrollTop=msgs.scrollHeight;return id;}
+function removeThinking(id){const el=document.getElementById(id);if(el)el.remove();}
+function fmt(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/\n/g,'<br>');}
+function eh(t){return(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// AGENDA
+function wkDates(){const t=new Date(),dow=t.getDay(),off=dow===0?-6:1-dow,mon=new Date(t);mon.setDate(t.getDate()+off);return Array(7).fill(0).map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d;});}
+
+function openAgenda(){const k=ck();if(!k){toast('Selecione uma cliente primeiro','w');return;}const ctx=S.ceo?'Modo Pessoal':(S.sel?.name||'');document.getElementById('agenda-main-title').textContent='📅 Agenda — '+ctx;document.getElementById('agenda-panel').style.display='flex';setAgView(S.agView||'weekly',document.querySelector('.av-tab.active'));}
+function closeAgenda(){document.getElementById('agenda-panel').style.display='none';}
+function setAgView(v,el){S.agView=v;document.querySelectorAll('.av-tab').forEach(b=>b.classList.remove('active'));if(el)el.classList.add('active');document.getElementById('view-weekly').style.display=v==='weekly'?'flex':'none';document.getElementById('view-master').style.display=v==='master'?'block':'none';document.getElementById('day-tabs-bar').style.display=v==='weekly'?'flex':'none';if(v==='weekly')renderWeekly();else renderMaster();}
+
+function renderDayPills(){
+  const dates=wkDates(),today=new Date(),ag=getAg();
+  document.getElementById('day-tabs-bar').innerHTML=dates.map((d,i)=>{
+    const isT=d.toDateString()===today.toDateString(),isA=i===S.agDay,cnt=(ag[i]||[]).length;
+    return`<div class="day-pill ${isT?'today':''} ${isA?'active':''}" onclick="selDay(${i})">
+      <span class="day-pill-name">${DS[i]}</span>
+      <span class="day-pill-num">${d.getDate()}</span>
+      <span class="day-pill-posts">${cnt?cnt+' post'+(cnt>1?'s':''):'vazio'}</span>
+    </div>`;
+  }).join('');
+}
+function selDay(i){S.agDay=i;renderWeekly();}
+
+function renderWeekly(){
+  renderDayPills();
+  const ag=getAg(),dates=wkDates(),day=S.agDay,d=dates[day];
+  document.getElementById('dvtitle').textContent=DF[day];
+  document.getElementById('dvsub').textContent=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' • '+S.netEmoji+' '+S.net;
+  const posts=ag[day]||[];
+  const list=document.getElementById('posts-list');
+  if(!posts.length){list.innerHTML=`<div class="empty-day-msg"><div class="ei">📋</div><h3>Nenhum post para ${DF[day]}</h3><p>Adicione manualmente ou peça à Ali para criar um calendário — ela preenche automaticamente!</p></div>`;return;}
+  list.innerHTML=posts.map((p,pi)=>`
+    <div class="post-card">
+      <div class="post-card-header">
+        <span class="post-type-pill">${eh(p.type||'Post')}</span>
+        <span class="post-time">${p.time||''}</span>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)">${S.netEmoji} ${S.net}</div>
+        <div class="post-card-btns">
+          <button class="pca-btn" onclick="openEditPost(${day},${pi})">✏️ Editar</button>
+          <button class="pca-btn del" onclick="deletePost(${day},${pi})">🗑️</button>
+        </div>
+      </div>
+      <div class="post-card-body">
+        ${p.theme?`<div class="post-theme">${eh(p.theme)}</div>`:''}
+        ${p.caption?`<div class="post-caption">${eh(p.caption)}</div>`:''}
+        ${p.hashtags?`<div style="font-size:12px;color:var(--accent-dark);margin-top:8px;line-height:1.7">${eh(p.hashtags)}</div>`:''}
+        ${p.goal?`<div class="post-goal">🎯 ${eh(p.goal)}</div>`:''}
+      </div>
+      <div class="post-checklist">
+        <div class="checklist-label">✅ Checklist</div>
+        ${(p.checklist||DEF_CHK.map(l=>({label:l,done:false}))).map((it,ci)=>`
+          <div class="check-item">
+            <input type="checkbox" id="ck-${day}-${pi}-${ci}" ${it.done?'checked':''} onchange="tgCheck(${day},${pi},${ci},this.checked)">
+            <label for="ck-${day}-${pi}-${ci}">${eh(it.label)}</label>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function tgCheck(day,pi,ci,done){const ag=getAg();if(ag[day]?.[pi]){if(!ag[day][pi].checklist)ag[day][pi].checklist=DEF_CHK.map(l=>({label:l,done:false}));if(ag[day][pi].checklist[ci])ag[day][pi].checklist[ci].done=done;setAg(ag);sv();}}
+
+function renderMaster(){
+  const dates=wkDates(),today=new Date(),ag=getAg();
+  document.getElementById('master-month').textContent=dates[0].toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^\w/,c=>c.toUpperCase());
+  document.getElementById('master-lbls').innerHTML=DS.map(d=>`<div class="master-lbl">${d}</div>`).join('');
+  document.getElementById('master-cells').innerHTML=dates.map((d,i)=>{
+    const ps=ag[i]||[];const isT=d.toDateString()===today.toDateString();
+    return`<div class="mcell ${ps.length?'hp':''} ${isT?'tc':''}" onclick="jumpDay(${i})">
+      <div class="mcell-d">${d.getDate()}</div>
+      ${ps.length?`<div class="mcell-c">${ps.length} post${ps.length>1?'s':''}</div>`:''}
+      <div class="mcell-prev">${ps.slice(0,2).map(p=>(p.type||'')+(p.theme?' — '+p.theme.substring(0,18):'')).join('\n')}</div>
+    </div>`;
+  }).join('');
+}
+function jumpDay(i){S.agDay=i;setAgView('weekly',document.querySelectorAll('.av-tab')[0]);}
+
+let _chkItems=[];
+function openAddPost(){pauseDeco();S.editPostKey=null;_chkItems=DEF_CHK.map(l=>({label:l,done:false}));document.getElementById('post-modal-title').textContent='Adicionar Post';['pm-type','pm-time','pm-theme','pm-caption','pm-hashtags','pm-goal'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=id==='pm-time'?'18:00':'';});document.getElementById('pm-type').value='Feed';renderChkEd();document.getElementById('post-modal').style.display='flex';}
+function openEditPost(day,idx){pauseDeco();const ag=getAg();const p=ag[day]?.[idx];if(!p)return;S.editPostKey={day,idx};_chkItems=(p.checklist||DEF_CHK.map(l=>({label:l,done:false}))).map(x=>({...x}));document.getElementById('post-modal-title').textContent='Editar Post';document.getElementById('pm-type').value=p.type||'Feed';document.getElementById('pm-time').value=p.time||'18:00';document.getElementById('pm-theme').value=p.theme||'';document.getElementById('pm-caption').value=p.caption||'';document.getElementById('pm-hashtags').value=p.hashtags||'';document.getElementById('pm-goal').value=p.goal||'';renderChkEd();document.getElementById('post-modal').style.display='flex';}
+function renderChkEd(){document.getElementById('pm-checklist-items').innerHTML=_chkItems.map((it,i)=>`<div style="display:flex;align-items:center;gap:6px"><input type="text" value="${eh(it.label)}" onchange="_chkItems[${i}].label=this.value" style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-family:'Inter',sans-serif;font-size:12px;outline:none;color:var(--text)"><button onclick="_chkItems.splice(${i},1);renderChkEd()" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;line-height:1">✕</button></div>`).join('');}
+function addCheckItem(){_chkItems.push({label:'',done:false});renderChkEd();}
+function closePostModal(){document.getElementById('post-modal').style.display='none';resumeDeco();}
+function savePost(){
+  const ag=getAg();
+  const post={type:document.getElementById('pm-type').value,time:document.getElementById('pm-time').value,theme:document.getElementById('pm-theme').value.trim(),caption:document.getElementById('pm-caption').value.trim(),hashtags:document.getElementById('pm-hashtags').value.trim(),goal:document.getElementById('pm-goal').value.trim(),checklist:_chkItems.filter(x=>x.label.trim()).map(x=>({...x}))};
+  const day=S.agDay;
+  if(S.editPostKey){const{day:ed,idx:ei}=S.editPostKey;if(ag[ed])ag[ed][ei]=post;}else{if(!ag[day])ag[day]=[];ag[day].push(post);}
+  setAg(ag);sv();closePostModal();renderWeekly();renderDayPills();toast('Post salvo! ✓');
+}
+function deletePost(day,idx){if(!confirm('Remover este post?'))return;const ag=getAg();if(ag[day])ag[day].splice(idx,1);setAg(ag);sv();renderWeekly();renderDayPills();}
+
+function autoFillAgenda(){
+  document.getElementById('agenda-suggestion').style.display='none';
+  const k=ck();if(!k||!S.lastAI){toast('Nada para preencher','w');return;}
+  const parsed=parseCal(S.lastAI);
+  // SUBSTITUIR agenda (não acumular)
+  const ag=Array(7).fill(null).map(()=>[]);
+  for(let i=0;i<7;i++){if(parsed[i]&&parsed[i].length)ag[i]=parsed[i];}
+  setAg(ag);sv();S.agDay=0;openAgenda();toast('Agenda preenchida! ✨');
+}
+
+// NOTES
+function toggleNotes(){const p=document.getElementById('notes-panel');const open=p.style.display==='flex';if(!open){syncNotes();p.style.display='flex';}else p.style.display='none';}
+function syncNotes(){const ctx=S.ceo?'Modo Pessoal':(S.sel?S.sel.name:'—');document.getElementById('notes-ctx').textContent=ctx+' — suas notas';document.getElementById('notes-ta').value=getNote();}
+let _noteSaveT;
+function autoSaveNote(){const v=document.getElementById('notes-ta').value;setNote(v);clearTimeout(_noteSaveT);_noteSaveT=setTimeout(sv,500);}
+function saveNote(){setNote(document.getElementById('notes-ta').value);sv();toast('Nota salva! ✓');}
+async function askAliNotes(){const txt=document.getElementById('notes-ta').value.trim();if(!txt){toast('Escreva algo nas notas primeiro','w');return;}if(!S.apiKey){toast('Configure a chave Groq','w');return;}setNote(txt);sv();toggleNotes();document.getElementById('chat-input').value='Com base nas minhas notas:\n\n'+txt+'\n\nMe dê sugestões e insights.';await sendChat();}
+
+function toast(msg,type){const t=document.createElement('div');t.className='toast';t.style.cssText=`background:${type==='w'?'#C9956B':'#7A9E7E'};color:#fff`;t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+
+// ─── DECORAÇÃO DE FUNDO ─────────────────────────────────────────────────────
+(function drawDeco(){
+  const cv=document.getElementById('deco-canvas');
+  if(!cv)return;
+  cv.width=window.innerWidth;cv.height=window.innerHeight;
+  const ctx=cv.getContext('2d');
+  const rose='rgba(201,123,132,';
+  const gold='rgba(201,168,76,';
+  const lilac='rgba(139,107,174,';
+  const green='rgba(122,158,126,';
+
+  // Flor com pétalas
+  function flower(x,y,r,petal,color,op){
+    ctx.save();ctx.globalAlpha=op;
+    // centro
+    ctx.beginPath();ctx.arc(x,y,r*0.6,0,Math.PI*2);
+    ctx.fillStyle=gold+'.9)';ctx.fill();
+    // pétalas
+    for(let i=0;i<6;i++){
+      ctx.save();ctx.translate(x,y);ctx.rotate(i*Math.PI/3);
+      ctx.beginPath();ctx.ellipse(0,-petal,petal*0.38,petal,0,0,Math.PI*2);
+      ctx.fillStyle=color;ctx.fill();ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // Borboleta
+  function butterfly(x,y,size,color1,color2,op,angle){
+    ctx.save();ctx.globalAlpha=op;ctx.translate(x,y);ctx.rotate(angle||0);
+    // asa esq
+    ctx.beginPath();ctx.ellipse(-size*.7,0,size,size*.5,(-Math.PI/5),0,Math.PI*2);
+    ctx.fillStyle=color1;ctx.fill();
+    // asa dir
+    ctx.beginPath();ctx.ellipse(size*.7,0,size,size*.5,(Math.PI/5),0,Math.PI*2);
+    ctx.fillStyle=color2;ctx.fill();
+    // corpo
+    ctx.beginPath();ctx.ellipse(0,0,size*.12,size*.6,0,0,Math.PI*2);
+    ctx.fillStyle=gold+'.8)';ctx.fill();
+    ctx.restore();
+  }
+
+  // Estrela 4 pontas
+  function star4(x,y,r,color,op){
+    ctx.save();ctx.globalAlpha=op;ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.moveTo(x,y-r);ctx.lineTo(x+r*.3,y-r*.3);
+    ctx.lineTo(x+r,y);ctx.lineTo(x+r*.3,y+r*.3);
+    ctx.lineTo(x,y+r);ctx.lineTo(x-r*.3,y+r*.3);
+    ctx.lineTo(x-r,y);ctx.lineTo(x-r*.3,y-r*.3);
+    ctx.closePath();ctx.fill();ctx.restore();
+  }
+
+  // Estrela 5 pontas
+  function star5(x,y,r,color,op){
+    ctx.save();ctx.globalAlpha=op;ctx.fillStyle=color;
+    ctx.beginPath();
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*2/5-Math.PI/2;
+      const ai=a+Math.PI/5;
+      i===0?ctx.moveTo(x+r*Math.cos(a),y+r*Math.sin(a)):ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));
+      ctx.lineTo(x+r*.4*Math.cos(ai),y+r*.4*Math.sin(ai));
+    }
+    ctx.closePath();ctx.fill();ctx.restore();
+  }
+
+  // Coração
+  function heart(x,y,size,color,op){
+    ctx.save();ctx.globalAlpha=op;ctx.fillStyle=color;
+    ctx.beginPath();ctx.moveTo(x,y+size*.3);
+    ctx.bezierCurveTo(x,y,x-size,y,x-size,y-size*.4);
+    ctx.bezierCurveTo(x-size,y-size,x,y-size*.8,x,y-size*.4);
+    ctx.bezierCurveTo(x,y-size*.8,x+size,y-size,x+size,y-size*.4);
+    ctx.bezierCurveTo(x+size,y,x,y,x,y+size*.3);
+    ctx.fill();ctx.restore();
+  }
+
+  // Folha
+  function leaf(x,y,len,angle,color,op){
+    ctx.save();ctx.globalAlpha=op;ctx.fillStyle=color;
+    ctx.translate(x,y);ctx.rotate(angle);
+    ctx.beginPath();ctx.moveTo(0,0);
+    ctx.bezierCurveTo(len*.3,-len*.2,len*.7,-len*.2,len,0);
+    ctx.bezierCurveTo(len*.7,len*.2,len*.3,len*.2,0,0);
+    ctx.fill();ctx.restore();
+  }
+
+  // Losango
+  function diamond(x,y,r,color,op){
+    ctx.save();ctx.globalAlpha=op;ctx.fillStyle=color;
+    ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*.6,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r*.6,y);
+    ctx.closePath();ctx.fill();ctx.restore();
+  }
+
+  // Meia-lua
+  function moon(x,y,r,color,op){
+    ctx.save();ctx.globalAlpha=op;ctx.fillStyle=color;
+    ctx.beginPath();ctx.arc(x,y,r,0.4*Math.PI,1.6*Math.PI);
+    ctx.arc(x+r*.3,y,r*.8,1.6*Math.PI,0.4*Math.PI,true);
+    ctx.fill();ctx.restore();
+  }
+
+  // Ponto brilhante
+  function dot(x,y,r,color,op){
+    ctx.save();ctx.globalAlpha=op;
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,color);g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+
+  const W=cv.width,H=cv.height;
+
+  // ── FLORES ──
+  flower(80,100,6,14,rose+'.8)',.52);
+  flower(W-80,H-120,6,13,rose+'.8)',.48);
+  flower(W*.5,55,5,12,rose+'.75)',.44);
+  flower(45,H*.55,5,11,rose+'.7)',.40);
+  flower(W-45,H*.45,5,11,rose+'.7)',.40);
+  flower(220,H-80,4,9,rose+'.7)',.38);
+  flower(W-220,80,4,9,rose+'.65)',.36);
+  flower(W*.75,H-60,4,9,rose+'.65)',.36);
+  flower(W*.25,H-60,4,8,rose+'.6)',.34);
+
+  // ── BORBOLETAS ──
+  butterfly(W-200,140,16,rose+'.7)',gold+'.65)',.42,-0.3);
+  butterfly(650,H-80,14,rose+'.65)',lilac+'.6)',.38,0.2);
+  butterfly(280,200,12,lilac+'.6)',rose+'.55)',.36,-0.15);
+  butterfly(W-350,H*.6,11,gold+'.6)',rose+'.55)',.32,0.1);
+  butterfly(120,H-200,11,rose+'.55)',gold+'.5)',.30,0.0);
+
+  // ── ESTRELAS 4 PONTAS ──
+  star4(750,H-60,10,gold+'.9)',.50);
+  star4(110,580,9,gold+'.9)',.46);
+  star4(W-100,300,9,rose+'.9)',.44);
+  star4(480,45,8,gold+'.9)',.44);
+  star4(W-480,H-45,8,rose+'.9)',.40);
+  star4(W*.3,H*.15,7,lilac+'.9)',.36);
+  star4(W*.7,H*.85,7,gold+'.9)',.36);
+  star4(W-30,H*.7,7,rose+'.9)',.34);
+  star4(30,H*.3,7,gold+'.9)',.34);
+
+  // ── ESTRELAS 5 PONTAS ──
+  star5(980,90,11,gold+'.9)',.44);
+  star5(200,H-60,10,rose+'.9)',.40);
+  star5(W*.8,H*.2,9,gold+'.85)',.36);
+  star5(W*.15,H*.75,9,rose+'.85)',.34);
+
+  // ── CORAÇÕES ──
+  heart(510,430,7,rose+'.8)',.40);
+  heart(W-190,H*.7,7,rose+'.75)',.36);
+  heart(W*.4,H-40,6,rose+'.7)',.32);
+  heart(160,H*.4,6,rose+'.65)',.30);
+
+  // ── FOLHAS ──
+  leaf(400,H-80,22,0.35,green+'.8)',.40);
+  leaf(420,H-92,18,-0.2,green+'.75)',.34);
+  leaf(W-380,50,20,0.4,green+'.75)',.38);
+  leaf(W-360,38,16,-0.15,green+'.7)',.32);
+  leaf(880,H-50,18,0.25,green+'.7)',.34);
+  leaf(140,280,16,-0.3,green+'.65)',.30);
+  leaf(W*.6,H*.05,14,0.2,green+'.65)',.28);
+
+  // ── MEIAS-LUAS ──
+  moon(W-60,55,14,gold+'.75)',.36);
+  moon(60,H-55,12,gold+'.7)',.30);
+  moon(W*.5,H-30,10,rose+'.65)',.28);
+
+  // ── LOSANGOS ──
+  diamond(W-30,H*.25,9,lilac+'.85)',.38);
+  diamond(30,H*.75,9,gold+'.85)',.36);
+  diamond(W*.85,H*.92,8,lilac+'.8)',.32);
+  diamond(W*.15,H*.08,8,gold+'.8)',.30);
+
+  // ── PONTOS BRILHANTES ──
+  const dots=[
+    [560,45,8,gold],[W-560,H-45,7,rose],[160,155,7,gold],[W-160,H-155,7,rose],
+    [340,55,6,lilac],[W-340,H-55,6,lilac],[W*.5,H-30,6,gold],[W*.5,30,6,rose],
+    [W*.85,H*.5,5,gold],[W*.15,H*.5,5,rose],[W*.3,H*.9,5,lilac],[W*.7,H*.1,5,lilac],
+    [W-10,H*.4,5,gold],[10,H*.6,5,rose],[W*.4,H*.98,4,gold],[W*.6,H*.02,4,rose]
+  ];
+  dots.forEach(([x,y,r,col])=>dot(x,y,r,col+'.9)',.45));
+
+  // Redraw on resize
+  let _decoResizeT;
+  window.addEventListener('resize',()=>{
+    clearTimeout(_decoResizeT);
+    _decoResizeT=setTimeout(()=>{cv.width=window.innerWidth;cv.height=window.innerHeight;drawDeco();},200);
+  });
+})();
+
+
+// ── MENU MOBILE ──────────────────────────────────────────────────────────────
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+// Fechar sidebar ao selecionar cliente no mobile
+function closeSidebarOnMobile(){
+  if(window.innerWidth<=768) closeSidebar();
+}
+
+
+function init(){ld();renderClients();applyAPI();loadProfile();renderQA();if(S.ceo&&S.profile?.name){document.querySelectorAll('.stab')[1].classList.add('active');document.querySelectorAll('.stab')[0].classList.remove('active');document.getElementById('tab-profile').style.display='flex';document.getElementById('tab-clients').style.display='none';activateCeo(S.profile);}else if(S.sel){openClient(S.sel.id);}}
+init();
+</script>
+</body>
+</html>
